@@ -48,6 +48,13 @@ body{background:var(--cream);color:var(--black);font-family:var(--font-sans);fon
 @media(max-width:480px){.inq-types{grid-template-columns:1fr;}}
 .logo-wrap{width:110px;height:110px;margin:0 auto 24px;border-radius:50%;background:var(--white);border:2px solid var(--brown-light);display:flex;align-items:center;justify-content:center;box-shadow:var(--shadow);overflow:hidden;}
 .logo-fallback{font-family:var(--font-serif);font-size:34px;color:var(--brown);}
+.enq-thanks{display:none;text-align:center;padding:12px 4px 4px;animation:enqFade .45s ease;}
+.enq-thanks .tick{width:64px;height:64px;margin:0 auto 20px;border-radius:50%;background:var(--brown-pale);border:1.5px solid var(--brown-light);display:flex;align-items:center;justify-content:center;}
+.enq-thanks h2{font-family:var(--font-serif);font-size:clamp(28px,6vw,36px);font-weight:400;color:var(--black);margin-bottom:10px;}
+.enq-thanks p{font-size:15px;color:var(--grey);line-height:1.75;max-width:360px;margin:0 auto 26px;}
+.enq-again{background:none;border:none;color:var(--brown);font-family:var(--font-sans);font-size:13px;font-weight:500;letter-spacing:0.04em;cursor:pointer;text-decoration:underline;text-underline-offset:4px;}
+.enq-error{background:#FBEDEA;border:1px solid #E3B8AF;color:#7A3B30;border-radius:var(--radius-sm);padding:14px 16px;margin-top:16px;font-size:14px;line-height:1.6;text-align:center;}
+@keyframes enqFade{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:none;}}
 </style>
 </head>
 <body>
@@ -102,8 +109,14 @@ mm.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function
       <div style="text-align:center;margin-top:4px;">
         <button type="submit" class="btn-primary" style="width:100%;max-width:340px;">Send Message</button>
       </div>
-      <p id="enquiryStatus" style="text-align:center;margin-top:14px;font-size:13px;color:var(--grey);display:none;"></p>
+      <p id="enquiryStatus" class="enq-error" role="alert" style="display:none;"></p>
     </form>
+    <div id="enquiryThanks" class="enq-thanks" role="status" aria-live="polite" tabindex="-1">
+      <div class="tick"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#8B6B4A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="5 12.5 10 17.5 19 7"></polyline></svg></div>
+      <h2 id="enquiryThanksTitle">Thank you</h2>
+      <p>Your message has been sent. We've received it and will be in touch soon.</p>
+      <button type="button" class="enq-again" id="enquiryAgain">Send another message</button>
+    </div>
   </div>
   <div class="direct-contact">
     <p>Prefer to email directly?<br><a href="mailto:info@marriedandoutside.co.uk">info@marriedandoutside.co.uk</a></p>
@@ -152,9 +165,14 @@ mm.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function
     })
       .then(function (res) {
         if (!res.ok) throw new Error('Status ' + res.status);
-        enquiryStatus.textContent = "Thanks — we've received your message and will be in touch soon.";
-        enquiryStatus.style.display = 'block';
+        const first = enquiryForm.querySelector('[name="name"]').value.trim().split(' ')[0];
+        document.getElementById('enquiryThanksTitle').textContent = first ? 'Thank you, ' + first : 'Thank you';
         enquiryForm.reset();
+        enquiryForm.style.display = 'none';
+        const thanks = document.getElementById('enquiryThanks');
+        thanks.style.display = 'block';
+        thanks.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        thanks.focus({ preventScroll: true });
       })
       .catch(function () {
         enquiryStatus.innerHTML = 'Something went wrong — please email us directly at <a href="mailto:info@marriedandoutside.co.uk" style="color:var(--brown);">info@marriedandoutside.co.uk</a>.';
@@ -164,6 +182,12 @@ mm.querySelectorAll('a').forEach(function(a){a.addEventListener('click',function
         submitBtn.textContent = 'Send Message';
         submitBtn.disabled = false;
       });
+  });
+
+  document.getElementById('enquiryAgain').addEventListener('click', function () {
+    document.getElementById('enquiryThanks').style.display = 'none';
+    enquiryForm.style.display = 'block';
+    enquiryForm.querySelector('[name="name"]').focus();
   });
 </script>
 
